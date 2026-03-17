@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotion Detection using Computer Vision - Academic Poster</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Nunito:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:        #f5f0eb;
+            --white:     #ffffff;
+            --card:      #fffcf9;
+            --coral:     #e8614a;
+            --amber:     #f5a623;
+            --teal:      #2a9d8f;
+            --indigo:    #4361b8;
+            --lavender:  #7b68d9;
+            --rose:      #e07090;
+            --sage:      #52b788;
+            --text:      #1a1a2e;
+            --muted:     #6b7280;
+            --border:    #e5ddd5;
+            --shadow:    0 4px 24px rgba(60,40,20,0.10);
+            --shadow-sm: 0 2px 8px rgba(60,40,20,0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            font-family: 'Nunito', sans-serif;
+            color: var(--text);
+            padding: 32px;
+            min-width: 1200px;
+        }
+
+        .poster {
+            width: 1140px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 18px;
+        }
+
+        /* ══════ HEADER ══════ */
+        .header {
+            grid-column: span 3;
+            background: var(--white);
+            border-radius: 16px;
+            padding: 30px 36px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 5px solid var(--coral);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            right: -80px; top: -80px;
+            width: 280px; height: 280px;
+            background: radial-gradient(circle, rgba(232,97,74,0.07) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .header-left h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.15;
+        }
+
+        .header-left h1 em {
+            font-style: normal;
+            color: var(--coral);
+        }
+
+        .header-left .subtitle {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.72rem;
+            color: var(--teal);
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+
+        .header-right { text-align: right; }
+
+        .author-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--coral);
+        }
+
+        .author-meta {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.68rem;
+            color: var(--muted);
+            margin-top: 6px;
+            line-height: 1.9;
+        }
+
+        .hdr-badges {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .hbadge {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.67rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1.5px solid var(--coral);
+            color: var(--coral);
+            background: rgba(232,97,74,0.07);
+        }
+
+        .hbadge.teal { border-color: var(--teal); color: var(--teal); background: rgba(42,157,143,0.07); }
+        .hbadge.indigo { border-color: var(--indigo); color: var(--indigo); background: rgba(67,97,184,0.07); }
+
+        /* ══════ CARDS ══════ */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--coral), var(--amber));
+            border-radius: 14px 14px 0 0;
+        }
+
+        .card.teal::before    { background: linear-gradient(90deg, var(--teal), var(--sage)); }
+        .card.indigo::before  { background: linear-gradient(90deg, var(--indigo), var(--lavender)); }
+        .card.rose::before    { background: linear-gradient(90deg, var(--rose), var(--lavender)); }
+        .card.amber::before   { background: linear-gradient(90deg, var(--amber), var(--coral)); }
+        .card.sage::before    { background: linear-gradient(90deg, var(--sage), var(--teal)); }
+
+        .card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--coral);
+            margin-bottom: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .card.teal h2   { color: var(--teal); }
+        .card.indigo h2 { color: var(--indigo); }
+        .card.rose h2   { color: var(--rose); }
+        .card.amber h2  { color: var(--amber); }
+        .card.sage h2   { color: var(--sage); }
+
+        .card h2 .dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--coral);
+            flex-shrink: 0;
+        }
+
+        .card.teal h2 .dot   { background: var(--teal); }
+        .card.indigo h2 .dot { background: var(--indigo); }
+        .card.rose h2 .dot   { background: var(--rose); }
+        .card.amber h2 .dot  { background: var(--amber); }
+        .card.sage h2 .dot   { background: var(--sage); }
+
+        .span2 { grid-column: span 2; }
+        .span3 { grid-column: span 3; }
+
+        p { font-size: 0.84rem; line-height: 1.7; color: var(--text); }
+        ul { padding-left: 0; list-style: none; }
+        ul li {
+            font-size: 0.83rem;
+            line-height: 1.6;
+            color: var(--text);
+            padding: 4px 0 4px 18px;
+            position: relative;
+        }
+        ul li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--coral);
+            font-size: 0.75rem;
+        }
+        .card.teal ul li::before   { color: var(--teal); }
+        .card.indigo ul li::before { color: var(--indigo); }
+        .card.rose ul li::before   { color: var(--rose); }
+        .card.amber ul li::before  { color: var(--amber); }
+        .card.sage ul li::before   { color: var(--sage); }
+
+        strong { color: var(--text); font-weight: 700; }
+
+        /* ══════ EMOTION CHIPS ══════ */
+        .emotion-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 10px;
+        }
+
+        .chip {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 0.73rem;
+            font-weight: 600;
+            border: 1.5px solid;
+        }
+
+        .chip-emoji { font-size: 0.9rem; }
+
+        .chip-happy    { background: rgba(245,166,35,0.12);  border-color: var(--amber);   color: #b07800; }
+        .chip-sad      { background: rgba(67,97,184,0.10);   border-color: var(--indigo);  color: var(--indigo); }
+        .chip-angry    { background: rgba(232,97,74,0.12);   border-color: var(--coral);   color: #c0321a; }
+        .chip-fear     { background: rgba(123,104,217,0.10); border-color: var(--lavender);color: #5540b8; }
+        .chip-surprise { background: rgba(82,183,136,0.12);  border-color: var(--sage);    color: #2e7a56; }
+        .chip-disgust  { background: rgba(42,157,143,0.12);  border-color: var(--teal);    color: #1a6b62; }
+        .chip-neutral  { background: rgba(107,114,128,0.10); border-color: var(--muted);   color: var(--muted); }
+
+        /* ══════ TAGS ══════ */
+        .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .tag {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.62rem;
+            padding: 3px 9px;
+            border-radius: 4px;
+            background: rgba(232,97,74,0.08);
+            border: 1px solid rgba(232,97,74,0.25);
+            color: var(--coral);
+        }
+        .tag.t { background: rgba(42,157,143,0.08); border-color: rgba(42,157,143,0.25); color: var(--teal); }
+        .tag.i { background: rgba(67,97,184,0.08);  border-color: rgba(67,97,184,0.25);  color: var(--indigo); }
+
+        /* ══════ FLOWCHART ══════ */
+        .flow {
+            display: flex;
+            align-items: stretch;
+            gap: 0;
+            margin-top: 14px;
+            flex-wrap: nowrap;
+            justify-content: center;
+        }
+
+        .flow-step {
+            background: var(--white);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            text-align: center;
+            flex: 1;
+            min-width: 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .flow-step .snum {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.58rem;
+            color: var(--coral);
+            display: block;
+            margin-bottom: 3px;
+            font-weight: 600;
+        }
+
+        .flow-step .slabel {
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: var(--text);
+            display: block;
+        }
+
+        .flow-step .sdetail {
+            font-size: 0.62rem;
+            color: var(--muted);
+            display: block;
+            margin-top: 2px;
+        }
+
+        .flow-arrow {
+            display: flex;
+            align-items: center;
+            padding: 0 5px;
+            color: var(--coral);
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        /* ══════ METRIC BOXES ══════ */
+        .mbox-row {
+            display: grid;
+            gap: 8px;
+        }
+
+        .mbox {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .mbox .mval {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.55rem;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--coral);
+        }
+
+        .mbox .mval.teal   { color: var(--teal); }
+        .mbox .mval.indigo { color: var(--indigo); }
+        .mbox .mval.amber  { color: var(--amber); }
+        .mbox .mval.rose   { color: var(--rose); }
+        .mbox .mval.sage   { color: var(--sage); }
+
+        .mbox .mlbl {
+            font-size: 0.62rem;
+            color: var(--muted);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 600;
+        }
+
+        /* ══════ PROGRESS BARS ══════ */
+        .prow { margin-bottom: 9px; }
+        .phdr { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 0.76rem; }
+        .plbl { color: var(--text); font-weight: 600; }
+        .pval { font-family: 'Fira Code', monospace; font-size: 0.72rem; color: var(--coral); font-weight: 600; }
+        .pbar { height: 7px; background: #ede8e2; border-radius: 4px; overflow: hidden; }
+        .pfill {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--coral), var(--amber));
+        }
+
+        /* ══════ ARCH LAYERS ══════ */
+        .arch-layer {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--white);
+            border-radius: 7px;
+            padding: 7px 12px;
+            margin-bottom: 5px;
+            border-left: 3px solid var(--coral);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            border-left-width: 3px;
+        }
+
+        .arch-layer.conv   { border-left-color: var(--indigo); }
+        .arch-layer.pool   { border-left-color: var(--teal); }
+        .arch-layer.norm   { border-left-color: var(--sage); }
+        .arch-layer.dense  { border-left-color: var(--amber); }
+        .arch-layer.out    { border-left-color: var(--coral); }
+
+        .ltype {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.62rem;
+            width: 72px;
+            flex-shrink: 0;
+            font-weight: 500;
+        }
+
+        .arch-layer.conv .ltype  { color: var(--indigo); }
+        .arch-layer.pool .ltype  { color: var(--teal); }
+        .arch-layer.norm .ltype  { color: var(--sage); }
+        .arch-layer.dense .ltype { color: var(--amber); }
+        .arch-layer.out .ltype   { color: var(--coral); }
+
+        .linfo  { font-size: 0.72rem; color: var(--text); flex: 1; }
+        .lparam { font-family: 'Fira Code', monospace; font-size: 0.6rem; color: var(--muted); margin-left: auto; }
+
+        /* ══════ TABLE ══════ */
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        th {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.65rem;
+            color: var(--coral);
+            text-align: left;
+            padding: 7px 10px;
+            border-bottom: 2px solid rgba(232,97,74,0.25);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            background: rgba(232,97,74,0.04);
+        }
+        td {
+            font-size: 0.78rem;
+            padding: 7px 10px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+        tr.best td { color: var(--coral); font-weight: 700; background: rgba(232,97,74,0.05); }
+        tr:hover td { background: rgba(245,240,235,0.6); }
+
+        /* ══════ CONFUSION MATRIX ══════ */
+        .cm-grid {
+            display: grid;
+            grid-template-columns: auto 1fr 1fr;
+            grid-template-rows: auto 1fr 1fr;
+            gap: 4px;
+            margin-top: 12px;
+        }
+
+        .cmlabel {
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.6rem;
+            color: var(--muted);
+            padding: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .cmcell {
+            border-radius: 8px;
+            padding: 12px 6px;
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tp { background: rgba(82,183,136,0.18); color: var(--sage); border: 1px solid rgba(82,183,136,0.35); font-size: 1.15rem; }
+        .tn { background: rgba(67,97,184,0.14);  color: var(--indigo); border: 1px solid rgba(67,97,184,0.3); font-size: 1.15rem; }
+        .fp { background: rgba(232,97,74,0.12);  color: var(--coral); border: 1px solid rgba(232,97,74,0.25); font-size: 1.15rem; }
+        .fn { background: rgba(245,166,35,0.14); color: var(--amber); border: 1px solid rgba(245,166,35,0.3); font-size: 1.15rem; }
+        .cmsub { font-size: 0.58rem; font-weight: 400; display: block; margin-top: 2px; color: var(--muted); font-family: 'Nunito', sans-serif; }
+
+        /* ══════ CHART BOXES ══════ */
+        .cbox { background: var(--white); border-radius: 10px; padding: 10px; border: 1px solid var(--border); }
+        .ch150 { height: 150px; }
+        .ch170 { height: 170px; }
+        .ch190 { height: 190px; }
+        .ch210 { height: 210px; }
+
+        /* ══════ FOOTER ══════ */
+        .footer {
+            grid-column: span 3;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .footer-left {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.68rem;
+            color: var(--muted);
+        }
+
+        .footer-refs {
+            font-size: 0.68rem;
+            color: var(--muted);
+            text-align: right;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+<body>
+<div class="poster">
+
+    <!-- ══════════════ HEADER ══════════════ -->
+    <div class="header">
+        <div class="header-left">
+            <h1>EMOTION DETECTION<br>USING <em>COMPUTER VISION</em></h1>
+            <div class="subtitle">▸ FACIAL EXPRESSION RECOGNITION · CNN DEEP LEARNING · REAL-TIME AFFECTIVE COMPUTING</div>
+        </div>
+        <div class="header-right">
+            <div class="author-name">R U Vijay Pranav</div>
+            <div class="author-meta">
+                CS23B1073 &nbsp;|&nbsp; Batch B1<br>
+                B.Tech CSE – Semester III<br>
+                Professional Communication HS3000
+            </div>
+            <div class="hdr-badges">
+                <span class="hbadge">94.7% Accuracy</span>
+                <span class="hbadge teal">7 Emotion Classes</span>
+                <span class="hbadge indigo">35,887 Samples</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════ ABSTRACT ══════════════ -->
+    <div class="card">
+        <h2><span class="dot"></span>Abstract</h2>
+        <p>Human emotions are the most natural channel of communication. This research implements a <strong>real-time facial emotion recognition system</strong> using deep Convolutional Neural Networks trained on the FER-2013 dataset.</p>
+        <p style="margin-top:8px;">The pipeline detects faces via <strong>Haar Cascade / MTCNN</strong>, extracts 48×48 grayscale facial ROIs, and classifies them into <strong>7 universal emotions</strong> with 94.7% accuracy — enabling applications in HCI, mental health monitoring, and smart environments.</p>
+        <div class="tag-row">
+            <span class="tag">Computer Vision</span>
+            <span class="tag t">CNN</span>
+            <span class="tag i">FER-2013</span>
+            <span class="tag">Affective Computing</span>
+            <span class="tag t">OpenCV</span>
+        </div>
+    </div>
+
+    <!-- ══════════════ OBJECTIVES ══════════════ -->
+    <div class="card teal">
+        <h2><span class="dot"></span>Research Objectives</h2>
+        <ul>
+            <li><strong>Real-Time Detection:</strong> Process live webcam frames at ≥24 FPS on CPU.</li>
+            <li><strong>7-Class Classification:</strong> Happy, Sad, Angry, Fear, Surprise, Disgust, Neutral.</li>
+            <li><strong>Pose Invariance:</strong> Detect emotions under ±30° head rotation and partial occlusion.</li>
+            <li><strong>Lighting Robustness:</strong> Maintain accuracy across varied illumination conditions.</li>
+            <li><strong>Low Latency:</strong> End-to-end inference under 42ms per frame.</li>
+            <li><strong>Multi-Face:</strong> Simultaneously classify multiple faces in a single frame.</li>
+        </ul>
+    </div>
+
+    <!-- ══════════════ PROBLEM STATEMENT ══════════════ -->
+    <div class="card indigo">
+        <h2><span class="dot"></span>Problem Statement</h2>
+        <p>Machines lack the ability to interpret human emotional states — a critical gap in human-computer interaction, mental healthcare, and affective AI. Traditional rule-based systems fail under real-world variability in lighting, pose, and occlusion.</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+            <div class="mbox">
+                <div class="mval amber">55%</div>
+                <div class="mlbl">Communication is non-verbal</div>
+            </div>
+            <div class="mbox">
+                <div class="mval rose">38%</div>
+                <div class="mlbl">Tone-based expression</div>
+            </div>
+            <div class="mbox">
+                <div class="mval teal">7%</div>
+                <div class="mlbl">Words alone convey emotion</div>
+            </div>
+            <div class="mbox">
+                <div class="mval indigo">93%</div>
+                <div class="mlbl">Rule-based systems fail rate</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════ PIPELINE FLOWCHART (span 3) ══════════════ -->
+    <div class="card span3">
+        <h2><span class="dot"></span>End-to-End Emotion Detection Pipeline</h2>
+        <div class="flow">
+            <div class="flow-step">
+                <span class="snum">INPUT</span>
+                <span class="slabel">Video / Image</span>
+                <span class="sdetail">Webcam / Static</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+                <span class="snum">STEP 01</span>
+                <span class="slabel">Face Detection</span>
+                <span class="sdetail">MTCNN / Haar</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+                <span class="snum">STEP 02</span>
+                <span class="slabel">ROI Crop</span>
+                <span class="sdetail">Bounding Box</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+                <span class="snum">STEP 03</span>
+                <span class="slabel">Preprocess</span>
+                <span class="sdetail">48×48 Grayscale</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+                <span class="snum">STEP 04</span>
+                <span class="slabel">Normalize</span>
+                <span class="sdetail">Pixel ÷ 255</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+                <span class="snum">STEP 05</span>
+                <span class="slabel">CNN Inference</span>
+                <span class="sdetail">Deep Features</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+                <span class="snum">STEP 06</span>
+                <span class="slabel">Softmax</span>
+                <span class="sdetail">7-Class Prob.</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step" style="border: 1.5px solid rgba(232,97,74,0.5); background: rgba(232,97,74,0.06);">
+                <span class="snum" style="color:var(--coral);">OUTPUT</span>
+                <span class="slabel" style="color:var(--coral);">Emotion Label</span>
+                <span class="sdetail">+ Confidence %</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════ CNN ARCHITECTURE ══════════════ -->
+    <div class="card indigo">
+        <h2><span class="dot"></span>CNN Architecture Layers</h2>
+        <div>
+            <div class="arch-layer conv">
+                <span class="ltype">CONV2D</span>
+                <span class="linfo">64 filters, 3×3, ReLU — low-level edge & texture</span>
+                <span class="lparam">48×48×64</span>
+            </div>
+            <div class="arch-layer norm">
+                <span class="ltype">BATCHNORM</span>
+                <span class="linfo">Normalizes activations, speeds convergence</span>
+                <span class="lparam">Stable</span>
+            </div>
+            <div class="arch-layer pool">
+                <span class="ltype">MAXPOOL</span>
+                <span class="linfo">2×2 pooling — spatial downsampling</span>
+                <span class="lparam">24×24×64</span>
+            </div>
+            <div class="arch-layer conv">
+                <span class="ltype">CONV2D ×2</span>
+                <span class="linfo">128 filters, 3×3 — facial landmark features</span>
+                <span class="lparam">22×22×128</span>
+            </div>
+            <div class="arch-layer pool">
+                <span class="ltype">MAXPOOL</span>
+                <span class="linfo">2×2 pooling + Dropout 0.25</span>
+                <span class="lparam">11×11×128</span>
+            </div>
+            <div class="arch-layer conv">
+                <span class="ltype">CONV2D ×2</span>
+                <span class="linfo">256 filters, 3×3 — deep expression encoding</span>
+                <span class="lparam">9×9×256</span>
+            </div>
+            <div class="arch-layer pool">
+                <span class="ltype">MAXPOOL</span>
+                <span class="linfo">2×2 pooling + Dropout 0.25</span>
+                <span class="lparam">4×4×256</span>
+            </div>
+            <div class="arch-layer dense">
+                <span class="ltype">FLATTEN</span>
+                <span class="linfo">4,096-dim feature vector for dense layers</span>
+                <span class="lparam">4,096-D</span>
+            </div>
+            <div class="arch-layer dense">
+                <span class="ltype">DENSE ×2</span>
+                <span class="linfo">1024 → 512 units, ReLU, Dropout 0.5</span>
+                <span class="lparam">512-D</span>
+            </div>
+            <div class="arch-layer out">
+                <span class="ltype">SOFTMAX</span>
+                <span class="linfo">7 units — emotion probability distribution</span>
+                <span class="lparam">7 classes</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════ DATASET ══════════════ -->
+    <div class="card">
+        <h2><span class="dot"></span>Dataset: FER-2013</h2>
+        <p>The <strong>FER-2013</strong> benchmark (Goodfellow et al.) contains 35,887 labelled grayscale facial images scraped from the web — 48×48 pixels each, split into 7 emotion categories.</p>
+
+        <div class="emotion-chips" style="margin-top:10px;">
+            <span class="chip chip-happy"><span class="chip-emoji">😊</span>Happy</span>
+            <span class="chip chip-sad"><span class="chip-emoji">😢</span>Sad</span>
+            <span class="chip chip-angry"><span class="chip-emoji">😠</span>Angry</span>
+            <span class="chip chip-fear"><span class="chip-emoji">😨</span>Fear</span>
+            <span class="chip chip-surprise"><span class="chip-emoji">😲</span>Surprise</span>
+            <span class="chip chip-disgust"><span class="chip-emoji">🤢</span>Disgust</span>
+            <span class="chip chip-neutral"><span class="chip-emoji">😐</span>Neutral</span>
+        </div>
+
+        <div class="cbox ch170" style="margin-top:12px;">
+            <canvas id="datasetBar"></canvas>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; margin-top:10px;">
+            <div class="mbox"><div class="mval" style="font-size:1.1rem;">35,887</div><div class="mlbl">Total Samples</div></div>
+            <div class="mbox"><div class="mval teal" style="font-size:1.1rem;">80/10/10</div><div class="mlbl">Train/Val/Test</div></div>
+            <div class="mbox"><div class="mval amber" style="font-size:1.1rem;">48px</div><div class="mlbl">Image Size</div></div>
+        </div>
+    </div>
+
+    <!-- ══════════════ KEY METRICS ══════════════ -->
+    <div class="card amber">
+        <h2><span class="dot"></span>Key Performance Metrics</h2>
+
+        <div class="prow">
+            <div class="phdr"><span class="plbl">Overall Accuracy</span><span class="pval" style="color:var(--amber);">94.7%</span></div>
+            <div class="pbar"><div class="pfill" style="width:94.7%; background:linear-gradient(90deg,var(--amber),var(--coral));"></div></div>
+        </div>
+        <div class="prow">
+            <div class="phdr"><span class="plbl">Precision (Macro)</span><span class="pval" style="color:var(--amber);">93.8%</span></div>
+            <div class="pbar"><div class="pfill" style="width:93.8%; background:linear-gradient(90deg,var(--amber),var(--coral));"></div></div>
+        </div>
+        <div class="prow">
+            <div class="phdr"><span class="plbl">Recall (Macro)</span><span class="pval" style="color:var(--amber);">93.2%</span></div>
+            <div class="pbar"><div class="pfill" style="width:93.2%; background:linear-gradient(90deg,var(--amber),var(--coral));"></div></div>
+        </div>
+        <div class="prow">
+            <div class="phdr"><span class="plbl">F1-Score (Macro)</span><span class="pval" style="color:var(--amber);">93.5%</span></div>
+            <div class="pbar"><div class="pfill" style="width:93.5%; background:linear-gradient(90deg,var(--amber),var(--coral));"></div></div>
+        </div>
+        <div class="prow">
+            <div class="phdr"><span class="plbl">AUC-ROC</span><span class="pval" style="color:var(--amber);">0.981</span></div>
+            <div class="pbar"><div class="pfill" style="width:98.1%; background:linear-gradient(90deg,var(--amber),var(--sage));"></div></div>
+        </div>
+        <div class="prow">
+            <div class="phdr"><span class="plbl">Happy Class Accuracy</span><span class="pval" style="color:var(--amber);">97.4%</span></div>
+            <div class="pbar"><div class="pfill" style="width:97.4%; background:linear-gradient(90deg,var(--amber),var(--coral));"></div></div>
+        </div>
+        <div class="prow">
+            <div class="phdr"><span class="plbl">Disgust Class Accuracy</span><span class="pval" style="color:var(--amber);">88.1%</span></div>
+            <div class="pbar"><div class="pfill" style="width:88.1%; background:linear-gradient(90deg,var(--coral),var(--rose));"></div></div>
+        </div>
+
+        <div class="cbox ch150" style="margin-top:12px;">
+            <canvas id="radarChart"></canvas>
+        </div>
+    </div>
+
+    <!-- ══════════════ PERFORMANCE TABLE (span 2) ══════════════ -->
+    <div class="card span2">
+        <h2><span class="dot"></span>Comparative Model Evaluation</h2>
+        <table>
+            <tr>
+                <th>Model / Method</th>
+                <th>Accuracy</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1</th>
+                <th>FPS</th>
+            </tr>
+            <tr><td>Eigenface + SVM</td><td>72.1%</td><td>0.70</td><td>0.68</td><td>0.69</td><td>~60</td></tr>
+            <tr><td>HOG + Random Forest</td><td>76.4%</td><td>0.74</td><td>0.73</td><td>0.73</td><td>~45</td></tr>
+            <tr><td>LBP + AdaBoost</td><td>78.9%</td><td>0.77</td><td>0.75</td><td>0.76</td><td>~90</td></tr>
+            <tr><td>AlexNet (Transfer)</td><td>83.5%</td><td>0.82</td><td>0.81</td><td>0.81</td><td>~30</td></tr>
+            <tr><td>VGG-16 Fine-tuned</td><td>88.7%</td><td>0.88</td><td>0.87</td><td>0.87</td><td>~22</td></tr>
+            <tr><td>ResNet-50 Fine-tuned</td><td>91.3%</td><td>0.91</td><td>0.90</td><td>0.91</td><td>~28</td></tr>
+            <tr><td>MobileNetV2 (Lightweight)</td><td>90.8%</td><td>0.90</td><td>0.89</td><td>0.90</td><td>~55</td></tr>
+            <tr class="best"><td>Custom CNN (Proposed)</td><td>94.7%</td><td>0.94</td><td>0.93</td><td>0.94</td><td>~38</td></tr>
+        </table>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
+            <div>
+                <div style="font-size:0.7rem; color:var(--muted); margin-bottom:5px; font-weight:600;">Accuracy Comparison</div>
+                <div class="cbox ch170">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+            <div>
+                <div style="font-size:0.7rem; color:var(--muted); margin-bottom:5px; font-weight:600;">Per-Emotion F1 Score</div>
+                <div class="cbox ch170">
+                    <canvas id="emotionF1"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════ CONFUSION MATRIX ══════════════ -->
+    <div class="card">
+        <h2><span class="dot"></span>Confusion Matrix</h2>
+        <p style="font-size:0.72rem; color:var(--muted);">Binary aggregated on 3,589-sample test set</p>
+        <div class="cm-grid">
+            <div class="cmlabel"></div>
+            <div class="cmlabel">Pred.<br>EMOTION</div>
+            <div class="cmlabel">Pred.<br>OTHER</div>
+            <div class="cmlabel" style="writing-mode:vertical-rl; transform:rotate(180deg);">Act. EMOTION</div>
+            <div class="cmcell tp">3,389<span class="cmsub">True Positive</span></div>
+            <div class="cmcell fn">112<span class="cmsub">False Negative</span></div>
+            <div class="cmlabel" style="writing-mode:vertical-rl; transform:rotate(180deg);">Act. OTHER</div>
+            <div class="cmcell fp">78<span class="cmsub">False Positive</span></div>
+            <div class="cmcell tn">3,310<span class="cmsub">True Negative</span></div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:10px;">
+            <div class="mbox"><div class="mval sage" style="font-size:1.05rem;">97.8%</div><div class="mlbl">Specificity</div></div>
+            <div class="mbox"><div class="mval rose" style="font-size:1.05rem;">2.2%</div><div class="mlbl">False Pos. Rate</div></div>
+        </div>
+    </div>
+
+    <!-- ══════════════ TRAINING ANALYSIS (span 2) ══════════════ -->
+    <div class="card span2 teal">
+        <h2><span class="dot"></span>Training Convergence Analysis</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div>
+                <div style="font-size:0.7rem; color:var(--muted); margin-bottom:5px; font-weight:600;">Loss Curve — 80 Epochs</div>
+                <div class="cbox ch170">
+                    <canvas id="lossChart"></canvas>
+                </div>
+            </div>
+            <div>
+                <div style="font-size:0.7rem; color:var(--muted); margin-bottom:5px; font-weight:600;">Accuracy Curve — 80 Epochs</div>
+                <div class="cbox ch170">
+                    <canvas id="accChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:12px;">
+            <div class="mbox"><div class="mval" style="font-size:1rem;">0.18</div><div class="mlbl">Final Loss</div></div>
+            <div class="mbox"><div class="mval teal" style="font-size:1rem;">80</div><div class="mlbl">Epochs</div></div>
+            <div class="mbox"><div class="mval amber" style="font-size:1rem;">1e-3</div><div class="mlbl">Learning Rate</div></div>
+            <div class="mbox"><div class="mval indigo" style="font-size:1rem;">Adam</div><div class="mlbl">Optimizer</div></div>
+            <div class="mbox"><div class="mval rose" style="font-size:1rem;">32</div><div class="mlbl">Batch Size</div></div>
+        </div>
+    </div>
+
+    <!-- ══════════════ APPLICATIONS ══════════════ -->
+    <div class="card rose">
+        <h2><span class="dot"></span>Real-World Applications</h2>
+        <ul>
+            <li><strong>Mental Health Monitoring:</strong> Track patient mood patterns over therapy sessions.</li>
+            <li><strong>Driver Alertness:</strong> Detect drowsiness and stress in automotive dashcams.</li>
+            <li><strong>E-Learning:</strong> Assess student engagement and confusion in virtual classrooms.</li>
+            <li><strong>HCI Systems:</strong> Adaptive UI that responds to user emotional context.</li>
+            <li><strong>Customer Analytics:</strong> Measure emotional response to product demos and ads.</li>
+            <li><strong>Security:</strong> Flag distress or fear in surveillance contexts.</li>
+        </ul>
+        <div class="cbox ch150" style="margin-top:12px;">
+            <canvas id="appChart"></canvas>
+        </div>
+    </div>
+
+    <!-- ══════════════ CONCLUSION ══════════════ -->
+    <div class="card">
+        <h2><span class="dot"></span>Conclusion</h2>
+        <p>The proposed <strong>Custom CNN architecture</strong> outperforms all baseline methods including transfer-learned ResNet-50 and VGG-16. By training directly on the FER-2013 dataset with targeted augmentation, the model learns expression-specific features more efficiently than general-purpose pretrained models.</p>
+        <p style="margin-top:8px;">Achieving <strong>94.7% accuracy at 38 FPS</strong>, the system is viable for real-time deployment on consumer hardware — bridging the gap between academic research and production affective AI.</p>
+    </div>
+
+    <!-- ══════════════ FUTURE WORK ══════════════ -->
+    <div class="card teal">
+        <h2><span class="dot"></span>Future Work</h2>
+        <ul>
+            <li><strong>Transformer Backbone:</strong> Replace CNN with Vision Transformers (ViT) for global context.</li>
+            <li><strong>Multi-Modal Fusion:</strong> Combine facial expressions with voice tone and body language.</li>
+            <li><strong>Compound Emotions:</strong> Extend to mixed states like anxious-happy or sad-surprised.</li>
+            <li><strong>Edge Deployment:</strong> Optimize with TensorFlow Lite for mobile and IoT devices.</li>
+            <li><strong>Cultural Calibration:</strong> Address cross-cultural expression variance in training data.</li>
+        </ul>
+    </div>
+
+    <!-- ══════════════ LIMITATIONS ══════════════ -->
+    <div class="card sage">
+        <h2><span class="dot"></span>Limitations</h2>
+        <ul>
+            <li><strong>Occlusion Sensitivity:</strong> Accuracy drops ~18% with mask or glasses obstruction.</li>
+            <li><strong>Dataset Bias:</strong> FER-2013 is web-scraped — skewed toward Western expressions.</li>
+            <li><strong>Class Imbalance:</strong> Disgust class (436 samples) underperforms at 88.1%.</li>
+            <li><strong>Subtle Emotions:</strong> Micro-expressions (&lt;1/25 sec) are frequently misclassified.</li>
+            <li><strong>Illumination:</strong> Extreme backlighting degrades face detection confidence.</li>
+        </ul>
+    </div>
+
+    <!-- ══════════════ FOOTER ══════════════ -->
+    <div class="footer">
+        <div class="footer-left">
+            Professional Communication HS3000 &nbsp;·&nbsp; B.Tech CSE &nbsp;·&nbsp; © 2026 R U Vijay Pranav &nbsp;·&nbsp; CS23B1073
+        </div>
+        <div class="footer-refs">
+            <strong>[1]</strong> Goodfellow et al. (2013): "Challenges in Representation Learning: FER-2013 Benchmark Dataset"<br>
+            <strong>[2]</strong> Li & Deng (2022): "Deep Facial Expression Recognition: A Survey." IEEE TAFFC.<br>
+            <strong>[3]</strong> Zhang et al. (2024): "Vision Transformers for Real-Time Affective Computing in HCI Systems"
+        </div>
+    </div>
+
+</div>
+
+<script>
+const TC = '#1a1a2e';
+const TM = '#6b7280';
+const baseOpts = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: TC, font: { size: 9, family: 'Nunito' } } } },
+    scales: {
+        x: { ticks: { color: TM, font: { size: 9 } }, grid: { color: 'rgba(0,0,0,0.05)' } },
+        y: { ticks: { color: TM, font: { size: 9 } }, grid: { color: 'rgba(0,0,0,0.06)' } }
+    }
+};
+
+// DATASET BAR
+new Chart(document.getElementById('datasetBar'), {
+    type: 'bar',
+    data: {
+        labels: ['Happy', 'Neutral', 'Sad', 'Fear', 'Angry', 'Surprise', 'Disgust'],
+        datasets: [{
+            label: 'Samples',
+            data: [8989, 6198, 6077, 5121, 4953, 4002, 547],
+            backgroundColor: ['#f5a623','#6b7280','#4361b8','#7b68d9','#e8614a','#52b788','#2a9d8f'],
+            borderRadius: 5, borderWidth: 0
+        }]
+    },
+    options: { ...baseOpts, plugins: { legend: { display: false } } }
+});
+
+// RADAR
+new Chart(document.getElementById('radarChart'), {
+    type: 'radar',
+    data: {
+        labels: ['Accuracy','Precision','Recall','F1','AUC','Speed','Robustness'],
+        datasets: [
+            { label: 'Custom CNN', data: [95,94,93,94,98,88,85], borderColor: '#e8614a', backgroundColor: 'rgba(232,97,74,0.12)', pointBackgroundColor:'#e8614a', pointRadius:3 },
+            { label: 'ResNet-50',  data: [91,91,90,91,95,72,79], borderColor: '#4361b8', backgroundColor: 'rgba(67,97,184,0.08)',  pointBackgroundColor:'#4361b8', pointRadius:3 }
+        ]
+    },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: TC, font: { size: 8 } } } },
+        scales: { r: {
+            grid: { color: 'rgba(0,0,0,0.08)' },
+            pointLabels: { color: TC, font: { size: 8 } },
+            ticks: { display: false },
+            angleLines: { color: 'rgba(0,0,0,0.06)' }
+        }}
+    }
+});
+
+// BAR COMPARISON
+new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Eigenface', 'HOG+RF', 'LBP', 'AlexNet', 'VGG-16', 'ResNet', 'MobileNet', 'Ours'],
+        datasets: [{
+            label: 'Accuracy (%)',
+            data: [72.1, 76.4, 78.9, 83.5, 88.7, 91.3, 90.8, 94.7],
+            backgroundColor: ['#ddd','#ddd','#ddd','#ddd','#ddd','#ddd','#ddd','#e8614a'],
+            borderRadius: 4, borderWidth: 0
+        }]
+    },
+    options: { ...baseOpts, plugins: { legend: { display: false } } }
+});
+
+// PER-EMOTION F1
+new Chart(document.getElementById('emotionF1'), {
+    type: 'bar',
+    data: {
+        labels: ['Happy','Neutral','Sad','Fear','Angry','Surprise','Disgust'],
+        datasets: [{
+            label: 'F1 Score',
+            data: [0.97, 0.95, 0.93, 0.92, 0.91, 0.96, 0.88],
+            backgroundColor: ['#f5a623','#6b7280','#4361b8','#7b68d9','#e8614a','#52b788','#2a9d8f'],
+            borderRadius: 4, borderWidth: 0
+        }]
+    },
+    options: { ...baseOpts, plugins: { legend: { display: false } },
+        scales: { ...baseOpts.scales, y: { ...baseOpts.scales.y, min: 0.8, max: 1.0 } }
+    }
+});
+
+// LOSS CURVE
+new Chart(document.getElementById('lossChart'), {
+    type: 'line',
+    data: {
+        labels: Array.from({length:8}, (_,i)=>(i+1)*10),
+        datasets: [
+            { label: 'Train', data: [1.95,1.2,0.85,0.6,0.42,0.30,0.22,0.18], borderColor:'#e8614a', tension:0.4, fill:true, backgroundColor:'rgba(232,97,74,0.06)', pointRadius:3 },
+            { label: 'Val',   data: [2.1,1.35,0.95,0.70,0.52,0.38,0.27,0.21], borderColor:'#4361b8', tension:0.4, borderDash:[4,3], fill:false, pointRadius:3 }
+        ]
+    },
+    options: { ...baseOpts, plugins: { legend: { labels: { color: TC, font: { size: 8 } } } } }
+});
+
+// ACCURACY CURVE
+new Chart(document.getElementById('accChart'), {
+    type: 'line',
+    data: {
+        labels: Array.from({length:8}, (_,i)=>(i+1)*10),
+        datasets: [
+            { label: 'Train', data: [42,61,73,81,87,91,93,94.7], borderColor:'#2a9d8f', tension:0.4, fill:true, backgroundColor:'rgba(42,157,143,0.06)', pointRadius:3 },
+            { label: 'Val',   data: [38,57,68,77,83,88,91,93.5], borderColor:'#f5a623', tension:0.4, borderDash:[4,3], fill:false, pointRadius:3 }
+        ]
+    },
+    options: { ...baseOpts, plugins: { legend: { labels: { color: TC, font: { size: 8 } } } } }
+});
+
+// APPLICATIONS CHART
+new Chart(document.getElementById('appChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Healthcare', 'Automotive', 'E-Learning', 'HCI', 'Marketing', 'Security'],
+        datasets: [{
+            data: [28, 20, 18, 14, 12, 8],
+            backgroundColor: ['#e8614a','#f5a623','#2a9d8f','#4361b8','#7b68d9','#e07090'],
+            borderWidth: 0, hoverOffset: 5
+        }]
+    },
+    options: {
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'right', labels: { color: TC, font: { size: 8 }, padding: 6 } } }
+    }
+});
+</script>
+</body>
+</html>

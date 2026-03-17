@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>License Plate Detection System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo-block">
+        <div class="logo-icon">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <rect x="2" y="9" width="32" height="18" rx="3" stroke="#00e5ff" stroke-width="2"/>
+            <rect x="6" y="13" width="24" height="10" rx="1.5" fill="#00e5ff" opacity="0.15"/>
+            <text x="18" y="21.5" text-anchor="middle" font-family="monospace" font-size="7" fill="#00e5ff" font-weight="bold">PLATE</text>
+            <circle cx="7"  cy="18" r="2" fill="#00e5ff" opacity="0.4"/>
+            <circle cx="29" cy="18" r="2" fill="#00e5ff" opacity="0.4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="site-title">LPR<span class="accent">System</span></h1>
+          <p class="site-sub">Automatic License Plate Recognition</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="badge-strip">
+          <span class="badge">OpenCV</span>
+          <span class="badge">Tesseract OCR</span>
+          <span class="badge">Flask</span>
+          <span class="badge">DIP Project</span>
+        </div>
+        <a href="/history" class="btn btn-outline btn-sm">📋 History</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="alert alert-{{ cat }}"><span class="alert-icon">⚠</span> {{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- UPLOAD CARD -->
+    <section class="card upload-card">
+      <div class="card-label">STEP 01</div>
+      <h2 class="card-title">Upload Vehicle Image</h2>
+      <p class="card-desc">Select a clear photograph of a vehicle. The system will check image quality, locate the license plate, and extract the plate number automatically.</p>
+
+      <form action="/detect" method="POST" enctype="multipart/form-data" id="uploadForm">
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-icon">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+              <path d="M24 32V16M24 16L17 23M24 16L31 23" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"/>
+              <path d="M8 34v4a2 2 0 002 2h28a2 2 0 002-2v-4" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="drop-text">Drag & drop an image here, or</p>
+          <label for="imageInput" class="btn btn-outline">Browse Files</label>
+          <input type="file" id="imageInput" name="image" accept="image/*" hidden />
+          <p class="drop-hint">Supported: JPG · PNG · BMP · WEBP  |  Max 16 MB</p>
+          <p class="file-chosen" id="fileChosen"></p>
+        </div>
+
+        <div class="preview-wrap" id="previewWrap" style="display:none;">
+          <p class="preview-label">Preview</p>
+          <img id="previewImg" src="" alt="Preview" class="preview-thumb" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="detectBtn" disabled>
+          <span class="btn-icon">⬡</span> Detect License Plate
+        </button>
+      </form>
+    </section>
+
+    <!-- RESULTS CARD -->
+    {% if uploaded_img or error_msg %}
+    <section class="card results-card">
+      <div class="card-label">STEP 02</div>
+      <h2 class="card-title">Detection Results</h2>
+
+      <!-- ══════════════════════════════════════════════════════════ -->
+      <!-- FEATURE 2 – IMAGE QUALITY WARNINGS                        -->
+      <!-- ══════════════════════════════════════════════════════════ -->
+      {% if quality_warnings %}
+      <div class="quality-block quality-warn">
+        <div class="quality-header">
+          <span class="quality-icon">⚠</span>
+          <span class="quality-title">Image Quality Warnings</span>
+        </div>
+        <ul class="quality-list">
+          {% for w in quality_warnings %}
+            <li>{{ w }}</li>
+          {% endfor %}
+        </ul>
+        {% if quality_metrics %}
+        <div class="quality-metrics">
+          <div class="qm-item">
+            <span class="qm-label">Sharpness</span>
+            <span class="qm-value">{{ quality_metrics.blur_score }}</span>
+          </div>
+          <div class="qm-item">
+            <span class="qm-label">Brightness</span>
+            <span class="qm-value">{{ quality_metrics.brightness }}/255</span>
+          </div>
+          <div class="qm-item">
+            <span class="qm-label">Contrast</span>
+            <span class="qm-value">{{ quality_metrics.contrast }}</span>
+          </div>
+          <div class="qm-item">
+            <span class="qm-label">Resolution</span>
+            <span class="qm-value">{{ quality_metrics.width }}×{{ quality_metrics.height }}</span>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% elif quality_metrics %}
+      <div class="quality-block quality-ok">
+        <div class="quality-header">
+          <span class="quality-icon">✔</span>
+          <span class="quality-title">Image Quality — Good</span>
+        </div>
+        <div class="quality-metrics">
+          <div class="qm-item">
+            <span class="qm-label">Sharpness</span>
+            <span class="qm-value">{{ quality_metrics.blur_score }}</span>
+          </div>
+          <div class="qm-item">
+            <span class="qm-label">Brightness</span>
+            <span class="qm-value">{{ quality_metrics.brightness }}/255</span>
+          </div>
+          <div class="qm-item">
+            <span class="qm-label">Contrast</span>
+            <span class="qm-value">{{ quality_metrics.contrast }}</span>
+          </div>
+          <div class="qm-item">
+            <span class="qm-label">Resolution</span>
+            <span class="qm-value">{{ quality_metrics.width }}×{{ quality_metrics.height }}</span>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- TIMING BAR -->
+      {% if timing %}
+      <div class="timing-bar">
+        <div class="timing-title">⏱ Processing Time Breakdown</div>
+        <div class="timing-cells">
+          <div class="timing-cell">
+            <div class="timing-value">{{ timing.detection_ms }}<span class="timing-unit">ms</span></div>
+            <div class="timing-label">Plate Detection</div>
+            <div class="timing-sub">Canny + Contours</div>
+          </div>
+          <div class="timing-divider">+</div>
+          <div class="timing-cell">
+            <div class="timing-value">{{ timing.ocr_ms }}<span class="timing-unit">ms</span></div>
+            <div class="timing-label">OCR Extraction</div>
+            <div class="timing-sub">Tesseract Engine</div>
+          </div>
+          <div class="timing-divider">=</div>
+          <div class="timing-cell timing-cell-total">
+            <div class="timing-value">{{ timing.total_ms }}<span class="timing-unit">ms</span></div>
+            <div class="timing-label">Total Time</div>
+            <div class="timing-sub">End-to-end</div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Error: no plate -->
+      {% if error_msg %}
+        <div class="detection-error">
+          <span class="error-icon">✕</span>
+          <p>{{ error_msg }}</p>
+        </div>
+
+      {% else %}
+
+        <!-- Plate number hero -->
+        {% if plate_text %}
+        <div class="plate-hero">
+          <div class="plate-tag">DETECTED PLATE NUMBER</div>
+          <div class="plate-number">{{ plate_text }}</div>
+        </div>
+        {% else %}
+        <div class="plate-hero plate-warn">
+          <div class="plate-tag">OCR RESULT</div>
+          <div class="plate-number plate-unknown">Could not extract text</div>
+          <p class="plate-hint">Try a higher-resolution or less-angled image.</p>
+        </div>
+        {% endif %}
+
+        <!-- Detection image grid -->
+        <div class="img-grid">
+          <div class="img-cell">
+            <div class="img-cell-label"><span class="dot dot-blue"></span> Original Image</div>
+            <div class="img-box">
+              <img src="{{ url_for('static', filename=uploaded_img) }}" alt="Original" class="result-img" loading="lazy" />
+            </div>
+          </div>
+          {% if annotated_img %}
+          <div class="img-cell">
+            <div class="img-cell-label"><span class="dot dot-green"></span> Bounding Box Detected</div>
+            <div class="img-box">
+              <img src="{{ url_for('static', filename=annotated_img) }}" alt="Annotated" class="result-img" loading="lazy" />
+            </div>
+          </div>
+          {% endif %}
+          {% if crop_img %}
+          <div class="img-cell img-cell-wide">
+            <div class="img-cell-label"><span class="dot dot-yellow"></span> Cropped License Plate (ROI)</div>
+            <div class="img-box img-box-crop">
+              <img src="{{ url_for('static', filename=crop_img) }}" alt="Cropped" class="result-img crop-img" loading="lazy" />
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+      {% endif %}
+
+      <!-- ══════════════════════════════════════════════════════════ -->
+      <!-- FEATURE 1 – INTERMEDIATE DIP STEP IMAGES                  -->
+      <!-- ══════════════════════════════════════════════════════════ -->
+      {% if step_urls %}
+      <div class="steps-section">
+        <div class="steps-header">
+          <span class="steps-icon">🔬</span>
+          <div>
+            <div class="steps-title">DIP Pipeline — Intermediate Steps</div>
+            <div class="steps-sub">Each stage of the image processing algorithm visualised</div>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          {% for key, info in step_urls.items() %}
+          <div class="step-card">
+            <div class="step-img-wrap">
+              <img src="{{ url_for('static', filename=info.url) }}"
+                   alt="{{ info.label }}" class="step-img" loading="lazy" />
+            </div>
+            <div class="step-label">{{ info.label }}</div>
+            <div class="step-desc">
+              {% if key == 'gray' %}
+                BGR → single intensity channel (0.299R + 0.587G + 0.114B)
+              {% elif key == 'blurred' %}
+                5×5 Gaussian kernel convolution — suppresses noise
+              {% elif key == 'edges' %}
+                Canny detector — gradient + hysteresis thresholding
+              {% elif key == 'morphology' %}
+                Morphological closing — fills gaps in plate border
+              {% elif key == 'contours' %}
+                Contour tracing — yellow=all, green=plate candidate
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Pipeline summary -->
+      <div class="pipeline-info">
+        <h3 class="pipeline-title">Processing Pipeline Applied</h3>
+        <div class="pipeline-steps">
+          <div class="pipe-step"><span class="pipe-num">01</span><span class="pipe-text">Grayscale Conversion</span></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><span class="pipe-num">02</span><span class="pipe-text">Gaussian Blur</span></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><span class="pipe-num">03</span><span class="pipe-text">Canny Edge Detection</span></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><span class="pipe-num">04</span><span class="pipe-text">Morphological Closing</span></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><span class="pipe-num">05</span><span class="pipe-text">Contour Filtering</span></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step"><span class="pipe-num">06</span><span class="pipe-text">Otsu Binarisation + OCR</span></div>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <a href="/" class="btn btn-outline">← Try Another Image</a>
+        <a href="/history" class="btn btn-outline">📋 View History</a>
+      </div>
+
+    </section>
+    {% endif %}
+
+  </main>
+
+  <footer class="site-footer">
+    <p>B.Tech Digital Image Processing Project &nbsp;·&nbsp; OpenCV + Tesseract OCR + Flask</p>
+  </footer>
+
+  <script>
+    const input       = document.getElementById('imageInput');
+    const dropZone    = document.getElementById('dropZone');
+    const previewWrap = document.getElementById('previewWrap');
+    const previewImg  = document.getElementById('previewImg');
+    const fileChosen  = document.getElementById('fileChosen');
+    const detectBtn   = document.getElementById('detectBtn');
+    const uploadForm  = document.getElementById('uploadForm');
+
+    function handleFile(file) {
+      if (!file) return;
+      fileChosen.textContent = `✔  ${file.name}`;
+      detectBtn.disabled = false;
+      const reader = new FileReader();
+      reader.onload = e => { previewImg.src = e.target.result; previewWrap.style.display = 'block'; };
+      reader.readAsDataURL(file);
+    }
+
+    input.addEventListener('change', () => handleFile(input.files[0]));
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault(); dropZone.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file) { const dt = new DataTransfer(); dt.items.add(file); input.files = dt.files; handleFile(file); }
+    });
+    uploadForm.addEventListener('submit', () => { detectBtn.textContent = '⟳  Processing…'; detectBtn.disabled = true; });
+  </script>
+</body>
+</html>
